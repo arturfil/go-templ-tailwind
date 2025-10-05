@@ -1,0 +1,26 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+cmd/app/app
+
+# Test binary
+*.test
+
+# Output
+*.out
+
+# Go workspace file
+go.work
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+
+# Generated files
+templates/*_templ.go
+static/css/output.css

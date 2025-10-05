@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"fullstack-url-manager/services"
+	"fullstack-url-manager/services/session"
 	"fullstack-url-manager/services/urls"
 	"fullstack-url-manager/services/users"
 	"log"
@@ -12,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/joho/godotenv"
+	"github.com/redis/go-redis/v9"
 )
 
 func main() {
@@ -31,6 +33,11 @@ func main() {
 		port = "8080"
 	}
 
+	redisURL := os.Getenv("REDIS_URL")
+	if redisURL == "" {
+		redisURL = "localhost:6379"
+	}
+
 	// Initialize database
 	db, err := services.NewDB(databaseURL)
 	if err != nil {
@@ -38,12 +45,20 @@ func main() {
 	}
 	defer db.Close()
 
+	// Initialize Redis
+	redisClient := redis.NewClient(&redis.Options{
+		Addr: redisURL,
+		DB:   0,
+	})
+	defer redisClient.Close()
+
 	// Initialize stores
 	urlStore := urls.NewStore(db.Pool)
 	userStore := users.NewStore(db.Pool)
+	sessionStore := session.NewRedisStore(redisClient)
 
 	// Initialize handlers
-	userHandler := users.NewHandler(userStore)
+	userHandler := users.NewHandler(userStore, sessionStore)
 	urlHandler := urls.NewHandler(urlStore, userHandler.GetUserIDFromSession)
 
 	// Setup router

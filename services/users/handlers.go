@@ -3,6 +3,7 @@ package users
 import (
 	"crypto/rand"
 	"encoding/base64"
+	"fullstack-url-manager/services/session"
 	"fullstack-url-manager/templates"
 	"log"
 	"net/http"
@@ -12,11 +13,15 @@ import (
 )
 
 type Handler struct {
-	store *Store
+	store        *Store
+	sessionStore session.Store
 }
 
-func NewHandler(store *Store) *Handler {
-	return &Handler{store: store}
+func NewHandler(store *Store, sessionStore session.Store) *Handler {
+	return &Handler{
+		store:        store,
+		sessionStore: sessionStore,
+	}
 }
 
 func generateSessionID() (string, error) {
@@ -81,7 +86,7 @@ func (h *Handler) HandleSignup(w http.ResponseWriter, r *http.Request) {
 	}
 
 	expiresAt := time.Now().Add(24 * time.Hour * 7)
-	if err := h.store.CreateSession(r.Context(), sessionID, user.ID, expiresAt); err != nil {
+	if err := h.sessionStore.CreateSession(r.Context(), sessionID, user.ID, expiresAt); err != nil {
 		log.Printf("Error creating session: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -132,7 +137,7 @@ func (h *Handler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	expiresAt := time.Now().Add(24 * time.Hour * 7)
-	if err := h.store.CreateSession(r.Context(), sessionID, user.ID, expiresAt); err != nil {
+	if err := h.sessionStore.CreateSession(r.Context(), sessionID, user.ID, expiresAt); err != nil {
 		log.Printf("Error creating session: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -152,7 +157,7 @@ func (h *Handler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) HandleLogout(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("session_id")
 	if err == nil {
-		h.store.DeleteSession(r.Context(), cookie.Value)
+		h.sessionStore.DeleteSession(r.Context(), cookie.Value)
 	}
 
 	http.SetCookie(w, &http.Cookie{
@@ -172,7 +177,7 @@ func (h *Handler) GetUserIDFromSession(r *http.Request) (*int, error) {
 		return nil, err
 	}
 
-	session, err := h.store.GetSession(r.Context(), cookie.Value)
+	session, err := h.sessionStore.GetSession(r.Context(), cookie.Value)
 	if err != nil {
 		return nil, err
 	}

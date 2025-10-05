@@ -2,6 +2,7 @@ package urls
 
 import (
 	"encoding/json"
+	"fullstack-url-manager/services/users"
 	"fullstack-url-manager/templates"
 	"log"
 	"net/http"
@@ -14,19 +15,40 @@ import (
 
 type Handler struct {
 	store         *Store
+	userStore     *users.Store
 	getUserID     func(*http.Request) (*int, error)
 }
 
-func NewHandler(store *Store, getUserID func(*http.Request) (*int, error)) *Handler {
+func NewHandler(store *Store, userStore *users.Store, getUserID func(*http.Request) (*int, error)) *Handler {
 	return &Handler{
 		store:     store,
+		userStore: userStore,
 		getUserID: getUserID,
 	}
 }
 
 func (h *Handler) HandleIndex(w http.ResponseWriter, r *http.Request) {
-	userID, _ := h.getUserID(r)
+	userID, err := h.getUserID(r)
 
+	// If user is not authenticated, show landing page
+	if err != nil || userID == nil {
+		component := templates.Landing()
+		if err := component.Render(r.Context(), w); err != nil {
+			log.Printf("Error rendering landing page: %v", err)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		}
+		return
+	}
+
+	// User is authenticated, fetch user info
+	user, err := h.userStore.GetByID(r.Context(), *userID)
+	if err != nil {
+		log.Printf("Error fetching user: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	// Fetch URLs
 	urls, err := h.store.GetAll(r.Context(), userID)
 	if err != nil {
 		log.Printf("Error fetching URLs: %v", err)
@@ -51,7 +73,7 @@ func (h *Handler) HandleIndex(w http.ResponseWriter, r *http.Request) {
 	// Sort tags alphabetically
 	sort.Strings(allTags)
 
-	component := templates.Index(urls, allTags, userID != nil)
+	component := templates.Index(urls, allTags, true, user.Email)
 	if err := component.Render(r.Context(), w); err != nil {
 		log.Printf("Error rendering template: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -60,6 +82,12 @@ func (h *Handler) HandleIndex(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) HandleCreate(w http.ResponseWriter, r *http.Request) {
+	userID, err := h.getUserID(r)
+	if err != nil || userID == nil {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
@@ -85,9 +113,7 @@ func (h *Handler) HandleCreate(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	userID, _ := h.getUserID(r)
-
-	_, err := h.store.Create(r.Context(), url, notes, tags, userID)
+	_, err = h.store.Create(r.Context(), url, notes, tags, userID)
 	if err != nil {
 		log.Printf("Error creating URL: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -117,6 +143,12 @@ func (h *Handler) HandleGet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) HandleUpdate(w http.ResponseWriter, r *http.Request) {
+	userID, err := h.getUserID(r)
+	if err != nil || userID == nil {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
@@ -160,6 +192,12 @@ func (h *Handler) HandleUpdate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) HandleDelete(w http.ResponseWriter, r *http.Request) {
+	userID, err := h.getUserID(r)
+	if err != nil || userID == nil {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {

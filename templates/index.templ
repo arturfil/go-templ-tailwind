@@ -4,8 +4,8 @@ import "fullstack-url-manager/types"
 import "fmt"
 import "strings"
 
-templ Index(urls []types.URL, allTags []string, isLoggedIn bool) {
-	@Layout("URL Manager", isLoggedIn) {
+templ Index(urls []types.URL, allTags []string, isLoggedIn bool, userEmail string) {
+	@Layout("URL Manager", isLoggedIn, userEmail) {
 		<div class="px-4 sm:px-0" x-data="{ selectedTag: '' }">
 			<!-- Add URL Form -->
 			<div class="bg-gray-800 shadow-xl sm:rounded-lg mb-6 border border-gray-700" x-data="{ open: false }">

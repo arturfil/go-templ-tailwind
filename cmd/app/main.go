@@ -59,7 +59,7 @@ func main() {
 
 	// Initialize handlers
 	userHandler := users.NewHandler(userStore, sessionStore)
-	urlHandler := urls.NewHandler(urlStore, userHandler.GetUserIDFromSession)
+	urlHandler := urls.NewHandler(urlStore, userStore, userHandler.GetUserIDFromSession)
 
 	// Setup router
 	r := chi.NewRouter()

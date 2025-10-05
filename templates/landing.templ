@@ -1,0 +1,149 @@
+package templates
+
+templ Landing() {
+	@Layout("URL Manager - Save and Organize Your URLs", false, "") {
+		<div class="px-4 sm:px-0">
+			<!-- Hero Section -->
+			<div class="text-center py-16 sm:py-24">
+				<h1 class="text-4xl sm:text-6xl font-bold text-gray-100 mb-6">
+					Organize Your URLs
+					<br/>
+					<span class="text-orange-400">All in One Place</span>
+				</h1>
+				<p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+					Save, tag, and manage your important links with ease. Never lose track of valuable resources again.
+				</p>
+				<div class="flex gap-4 justify-center">
+					<a
+						href="/signup"
+						class="flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 focus:ring-offset-gray-900 transition-colors"
+					>
+						Get Started Free
+					</a>
+					<a
+						href="/login"
+						class="flex justify-center py-2 px-4 border border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-200 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 focus:ring-offset-gray-900 transition-colors"
+					>
+						Log In
+					</a>
+				</div>
+			</div>
+			<!-- Features Section -->
+			<div class="max-w-5xl mx-auto py-16">
+				<div class="grid md:grid-cols-3 gap-8">
+					<div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+						<div class="mb-4">
+							@Icon("bookmark", "w-10 h-10 text-orange-400")
+						</div>
+						<h3 class="text-xl font-semibold text-gray-100 mb-2">Save & Organize</h3>
+						<p class="text-gray-300">Keep all your important URLs organized with notes and custom tags.</p>
+					</div>
+					<div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+						<div class="mb-4">
+							@Icon("tags", "w-10 h-10 text-orange-400")
+						</div>
+						<h3 class="text-xl font-semibold text-gray-100 mb-2">Tag & Filter</h3>
+						<p class="text-gray-300">Categorize your links with tags and filter them instantly.</p>
+					</div>
+					<div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+						<div class="mb-4">
+							@Icon("lock", "w-10 h-10 text-orange-400")
+						</div>
+						<h3 class="text-xl font-semibold text-gray-100 mb-2">Secure & Private</h3>
+						<p class="text-gray-300">Your data is protected and accessible only to you.</p>
+					</div>
+				</div>
+			</div>
+			<!-- Demo Section -->
+			<div class="max-w-5xl mx-auto py-16">
+				<h2 class="text-3xl font-bold text-gray-100 text-center mb-12">See It In Action</h2>
+				<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+					<!-- Demo Card 1 -->
+					<div class="border border-gray-700 rounded-lg p-4 bg-gray-800 flex flex-col">
+						<a
+							href="#"
+							class="text-base font-medium text-orange-400 hover:text-orange-300 break-all pointer-events-none"
+						>
+							https://github.com/trending
+						</a>
+						<p class="mt-2 text-sm text-gray-300">Trending repositories to check every week</p>
+						<div class="mt-2 flex flex-wrap gap-2">
+							<span
+								class="inline-flex items-center px-2 py-1 rounded-md bg-orange-900 text-orange-200 text-xs font-medium"
+							>
+								development
+							</span>
+							<span
+								class="inline-flex items-center px-2 py-1 rounded-md bg-orange-900 text-orange-200 text-xs font-medium"
+							>
+								inspiration
+							</span>
+						</div>
+					</div>
+					<!-- Demo Card 2 -->
+					<div class="border border-gray-700 rounded-lg p-4 bg-gray-800 flex flex-col">
+						<a
+							href="#"
+							class="text-base font-medium text-orange-400 hover:text-orange-300 break-all pointer-events-none"
+						>
+							https://tailwindcss.com/docs
+						</a>
+						<p class="mt-2 text-sm text-gray-300">Complete Tailwind CSS documentation for quick reference</p>
+						<div class="mt-2 flex flex-wrap gap-2">
+							<span
+								class="inline-flex items-center px-2 py-1 rounded-md bg-orange-900 text-orange-200 text-xs font-medium"
+							>
+								css
+							</span>
+							<span
+								class="inline-flex items-center px-2 py-1 rounded-md bg-orange-900 text-orange-200 text-xs font-medium"
+							>
+								docs
+							</span>
+							<span
+								class="inline-flex items-center px-2 py-1 rounded-md bg-orange-900 text-orange-200 text-xs font-medium"
+							>
+								reference
+							</span>
+						</div>
+					</div>
+					<!-- Demo Card 3 -->
+					<div class="border border-gray-700 rounded-lg p-4 bg-gray-800 flex flex-col">
+						<a
+							href="#"
+							class="text-base font-medium text-orange-400 hover:text-orange-300 break-all pointer-events-none"
+						>
+							https://go.dev/blog
+						</a>
+						<p class="mt-2 text-sm text-gray-300">Official Go blog for latest updates and tutorials</p>
+						<div class="mt-2 flex flex-wrap gap-2">
+							<span
+								class="inline-flex items-center px-2 py-1 rounded-md bg-orange-900 text-orange-200 text-xs font-medium"
+							>
+								golang
+							</span>
+							<span
+								class="inline-flex items-center px-2 py-1 rounded-md bg-orange-900 text-orange-200 text-xs font-medium"
+							>
+								blog
+							</span>
+						</div>
+					</div>
+				</div>
+				<div class="text-center mt-8">
+					<a
+						href="/signup"
+						class="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 focus:ring-offset-gray-900 transition-colors"
+					>
+						Start Organizing Your Links
+					</a>
+                    <h2 class="text-blue-500">
+                        Testing this
+                    </h2>
+				</div>
+                <div>
+                </div>
+			</div>
+		</div>
+	}
+}

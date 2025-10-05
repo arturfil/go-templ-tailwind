@@ -24,3 +24,6 @@ node_modules/
 # Generated files
 templates/*_templ.go
 static/css/output.css
+
+# Generated air files
+tmp/

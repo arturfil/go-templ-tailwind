@@ -51,3 +51,21 @@ func (s *Store) GetByEmail(ctx context.Context, email string) (*types.User, erro
 
 	return &user, nil
 }
+
+func (s *Store) GetByID(ctx context.Context, id int) (*types.User, error) {
+	query := `
+		SELECT id, email, password_hash, created_at, updated_at
+		FROM users
+		WHERE id = $1
+	`
+
+	var user types.User
+	err := s.pool.QueryRow(ctx, query, id).Scan(
+		&user.ID, &user.Email, &user.PasswordHash, &user.CreatedAt, &user.UpdatedAt,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("get user by id failed: %w", err)
+	}
+
+	return &user, nil
+}

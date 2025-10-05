@@ -42,7 +42,39 @@ A fullstack web application built entirely with Go for saving and managing URLs 
 
 ## Development
 
-The project includes a Makefile with helpful commands:
+For development, you need to run **two separate processes** in different terminals:
+
+### Terminal 1 - Tailwind CSS Watcher
+
+Watch and automatically rebuild CSS when you add new Tailwind classes:
+
+```bash
+npm run watch:css
+```
+
+**Important**: Keep this running or new Tailwind classes won't take effect!
+
+### Terminal 2 - Templ Proxy with Live Reload
+
+Run the development script for the Templ proxy:
+
+```bash
+./dev.sh
+```
+
+Or manually:
+
+```bash
+templ generate --watch --proxy="http://localhost:8080" --cmd="go run ./cmd/app/main.go"
+```
+
+Access your app at **http://localhost:7331** for live reload support.
+
+**Why separate?** These are two independent watchers:
+- **Tailwind CSS watcher** - Rebuilds styles when you add new classes
+- **Templ proxy** - Live-reloads browser when templates change
+
+### Makefile Commands
 
 - `make build` - Build the application
 - `make run` - Build and run the application
@@ -99,7 +131,7 @@ The project includes a Makefile with helpful commands:
 Create a `.env` file in the root directory:
 
 ```env
-DATABASE_URL=postgres://urlmanager:urlmanager123@localhost:5432/urlmanager?sslmode=disable
+DATABASE_URL=postgres://urlmanager:urlmanager123@localhost:5433/urlmanager?sslmode=disable
 PORT=8080
 ```
 

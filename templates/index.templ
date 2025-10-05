@@ -1,12 +1,12 @@
 package templates
 
-import "fullstack-url-manager/internal/models"
+import "fullstack-url-manager/types"
 import "fmt"
 import "strings"
 
-templ Index(urls []models.URL, isLoggedIn bool) {
+templ Index(urls []types.URL, allTags []string, isLoggedIn bool) {
 	@Layout("URL Manager", isLoggedIn) {
-		<div class="px-4 sm:px-0" x-data="{ selectedTag: '', getAllTags() { const tags = new Set(); this.$refs.urlList.querySelectorAll('[data-tags]').forEach(el => { const urlTags = JSON.parse(el.dataset.tags); urlTags.forEach(tag => tags.add(tag)); }); return Array.from(tags).sort(); } }">
+		<div class="px-4 sm:px-0" x-data="{ selectedTag: '' }">
 			<!-- Add URL Form -->
 			<div class="bg-gray-800 shadow-xl sm:rounded-lg mb-6 border border-gray-700" x-data="{ open: false }">
 				<div class="px-4 py-5 sm:p-6">
@@ -23,7 +23,7 @@ templ Index(urls []models.URL, isLoggedIn bool) {
 				</div>
 			</div>
 			<!-- Tag Filter -->
-			if len(urls) > 0 {
+			if len(allTags) > 0 {
 				<div class="bg-gray-800 shadow-xl sm:rounded-lg mb-6 border border-gray-700">
 					<div class="px-4 py-5 sm:p-6">
 						<h3 class="text-lg font-medium text-gray-100 mb-3">Filter by Tag</h3>
@@ -35,14 +35,15 @@ templ Index(urls []models.URL, isLoggedIn bool) {
 							>
 								All
 							</button>
-							<template x-for="tag in getAllTags()" :key="tag">
+							for _, tag := range allTags {
 								<button
-									@click="selectedTag = tag"
-									:class="selectedTag === tag ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'"
+									@click={ fmt.Sprintf("selectedTag = '%s'", tag) }
+									:class={ fmt.Sprintf("selectedTag === '%s' ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'", tag) }
 									class="px-3 py-1 rounded-full text-sm font-medium transition-colors"
-									x-text="tag"
-								></button>
-							</template>
+								>
+									{ tag }
+								</button>
+							}
 						</div>
 					</div>
 				</div>
@@ -110,7 +111,7 @@ templ URLForm() {
 	</form>
 }
 
-templ URLCard(url models.URL) {
+templ URLCard(url types.URL) {
 	<div
 		class="border border-gray-700 rounded-lg p-4 hover:shadow-lg hover:border-gray-600 transition-all bg-gray-750"
 		x-data={ fmt.Sprintf("{ editing: false, tags: %s }", tagsToJSON(url.Tags)) }

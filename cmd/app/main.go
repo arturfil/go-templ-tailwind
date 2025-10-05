@@ -2,8 +2,9 @@ package main
 
 import (
 	"fmt"
-	"fullstack-url-manager/internal/database"
-	"fullstack-url-manager/internal/handlers"
+	"fullstack-url-manager/services"
+	"fullstack-url-manager/services/urls"
+	"fullstack-url-manager/services/users"
 	"log"
 	"net/http"
 	"os"
@@ -31,14 +32,19 @@ func main() {
 	}
 
 	// Initialize database
-	db, err := database.NewDB(databaseURL)
+	db, err := services.NewDB(databaseURL)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 	defer db.Close()
 
+	// Initialize stores
+	urlStore := urls.NewStore(db.Pool)
+	userStore := users.NewStore(db.Pool)
+
 	// Initialize handlers
-	h := handlers.NewHandler(db)
+	userHandler := users.NewHandler(userStore)
+	urlHandler := urls.NewHandler(urlStore, userHandler.GetUserIDFromSession)
 
 	// Setup router
 	r := chi.NewRouter()
@@ -50,18 +56,18 @@ func main() {
 
 	// Routes
 	// Auth routes
-	r.Get("/login", h.HandleLoginPage)
-	r.Post("/login", h.HandleLogin)
-	r.Get("/signup", h.HandleSignupPage)
-	r.Post("/signup", h.HandleSignup)
-	r.Post("/logout", h.HandleLogout)
+	r.Get("/login", userHandler.HandleLoginPage)
+	r.Post("/login", userHandler.HandleLogin)
+	r.Get("/signup", userHandler.HandleSignupPage)
+	r.Post("/signup", userHandler.HandleSignup)
+	r.Post("/logout", userHandler.HandleLogout)
 
 	// URL routes
-	r.Get("/", h.HandleIndex)
-	r.Post("/urls", h.HandleCreateURL)
-	r.Get("/urls/{id}", h.HandleGetURL)
-	r.Post("/urls/{id}/update", h.HandleUpdateURL)
-	r.Post("/urls/{id}/delete", h.HandleDeleteURL)
+	r.Get("/", urlHandler.HandleIndex)
+	r.Post("/urls", urlHandler.HandleCreate)
+	r.Get("/urls/{id}", urlHandler.HandleGet)
+	r.Post("/urls/{id}/update", urlHandler.HandleUpdate)
+	r.Post("/urls/{id}/delete", urlHandler.HandleDelete)
 
 	// Static files
 	r.Handle("/static/*", http.StripPrefix("/static/", http.FileServer(http.Dir("./static"))))
